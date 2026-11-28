@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #05070d;
+  --card: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.09);
+  --accent: #22d3ee;
+  --gold: #f5c04a;
+  --green: #22c55e;
+  --red: #ef4444;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #e6edf7;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.glass {
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+}
+
+.glow-btn {
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 36px rgba(34, 211, 238, 0.55);
+}
