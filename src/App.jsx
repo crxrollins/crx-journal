@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/AuthContext'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Journal from './pages/Journal'
 import Layout from './components/Layout'
 
 function Protected({ children }) {
@@ -26,7 +27,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<Protected><Dashboard /></Protected>} />
-          <Route path="/journal" element={<Protected><Soon title="ট্রেড জার্নাল" /></Protected>} />
+          <Route path="/journal" element={<Protected><Journal /></Protected>} />
           <Route path="/news" element={<Protected><Soon title="নিউজ ক্যালেন্ডার" /></Protected>} />
           <Route path="/charts" element={<Protected><Soon title="চার্ট ও বিশ্লেষণ" /></Protected>} />
           <Route path="/exchanges" element={<Protected><Soon title="এক্সচেঞ্জ হাব" /></Protected>} />
