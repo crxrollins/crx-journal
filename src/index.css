@@ -10,6 +10,7 @@
   --gold: #f5c04a;
   --green: #16e08a;
   --red: #ff4d6d;
+  color-scheme: dark;
 }
 
 * {
@@ -23,6 +24,24 @@ body {
   background-attachment: fixed;
   color: #e6edf7;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+select,
+select option,
+select optgroup {
+  background-color: #0b1020;
+  color: #e6edf7;
+}
+
+select option:checked,
+select option:hover {
+  background-color: #1e3a5f;
+  color: #ffffff;
+}
+
+input,
+textarea {
+  color-scheme: dark;
 }
 
 .glass {
