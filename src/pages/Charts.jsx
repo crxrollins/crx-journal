@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Search, ExternalLink } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Search, ExternalLink, Maximize2, Minimize2 } from 'lucide-react'
 import TVWidget from '../components/TVWidget'
 
 const QUICK = [
@@ -17,6 +17,22 @@ const QUICK = [
 export default function Charts() {
   const [symbol, setSymbol] = useState('BINANCE:BTCUSDT')
   const [text, setText] = useState('')
+  const [full, setFull] = useState(false)
+  const box = useRef(null)
+
+  useEffect(() => {
+    const onChange = () => setFull(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  function toggleFull() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen()
+    } else if (box.current?.requestFullscreen) {
+      box.current.requestFullscreen()
+    }
+  }
 
   function go(e) {
     e.preventDefault()
@@ -37,14 +53,22 @@ export default function Charts() {
             শেয়ার, ক্রিপ্টো, সোনা, রুপা, ফরেক্স, যেকোনো কিছু সার্চ করে বিশ্লেষণ করুন
           </p>
         </div>
-        <a
-          href={tvUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
-        >
-          <ExternalLink size={16} /> TradingView-তে খুলুন
-        </a>
+        <div className="flex gap-2">
+          <button
+            onClick={toggleFull}
+            className="flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-400/20"
+          >
+            <Maximize2 size={16} /> ফুল স্ক্রিন
+          </button>
+          <a
+            href={tvUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+          >
+            <ExternalLink size={16} /> TradingView-তে খুলুন
+          </a>
+        </div>
       </div>
 
       <form onSubmit={go} className="flex gap-2">
@@ -76,7 +100,19 @@ export default function Charts() {
         ))}
       </div>
 
-      <div className="glass overflow-hidden p-1" style={{ height: 'calc(100vh - 340px)', minHeight: 520 }}>
+      <div
+        ref={box}
+        className="glass relative overflow-hidden p-1"
+        style={full ? { height: '100vh', borderRadius: 0, background: '#04060c' } : { height: 'calc(100vh - 340px)', minHeight: 520 }}
+      >
+        {full && (
+          <button
+            onClick={toggleFull}
+            className="absolute right-4 top-4 z-10 flex items-center gap-2 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs text-slate-200 hover:bg-black"
+          >
+            <Minimize2 size={14} /> বন্ধ করুন
+          </button>
+        )}
         <TVWidget
           src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
           config={{
