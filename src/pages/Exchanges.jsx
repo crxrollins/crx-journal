@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, ArrowUp, ArrowDown, ExternalLink, Search, Mail, User } from 'lucide-react'
+import {
+  Plus, Pencil, Trash2, X, ArrowUp, ArrowDown, ExternalLink, Search, Mail, User, Info, Tag, StickyNote,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 const CATS = ['ক্রিপ্টো', 'ফরেক্স', 'স্টক', 'কমোডিটি', 'বাইনারি', 'অন্যান্য']
 
-const empty = { name: '', url: '', account_email: '', username: '', category: 'ক্রিপ্টো', notes: '' }
+const empty = {
+  name: '', url: '', logo_url: '', account_email: '', username: '', category: 'ক্রিপ্টো', notes: '',
+}
 
 const input =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-400'
 
 function fixUrl(u) {
-  const t = u.trim()
+  const t = (u || '').trim()
   if (!t) return ''
   return /^https?:\/\//i.test(t) ? t : 'https://' + t
 }
@@ -24,22 +28,33 @@ function host(u) {
   }
 }
 
-function Logo({ url, name }) {
-  const [bad, setBad] = useState(false)
-  const h = host(url)
-  if (!h || bad) {
+function Logo({ x, size = 64 }) {
+  const [step, setStep] = useState(0)
+  const h = host(x.url)
+  const sources = []
+  if (x.logo_url) sources.push(x.logo_url)
+  if (h) {
+    sources.push(`https://www.google.com/s2/favicons?domain=${h}&sz=128`)
+    sources.push(`https://icons.duckduckgo.com/ip3/${h}.ico`)
+  }
+  const src = sources[step]
+  if (!src) {
     return (
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/30 to-violet-500/30 text-lg font-bold">
-        {(name || '?').slice(0, 1).toUpperCase()}
+      <div
+        className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400/30 to-violet-500/30 font-bold"
+        style={{ width: size, height: size, fontSize: size / 2.2 }}
+      >
+        {(x.name || '?').slice(0, 1).toUpperCase()}
       </div>
     )
   }
   return (
     <img
-      src={`https://www.google.com/s2/favicons?domain=${h}&sz=128`}
-      alt={name}
-      onError={() => setBad(true)}
-      className="h-12 w-12 rounded-xl bg-white/90 object-contain p-1.5"
+      src={src}
+      alt={x.name}
+      onError={() => setStep(step + 1)}
+      className="rounded-2xl bg-white/95 object-contain p-2"
+      style={{ width: size, height: size }}
     />
   )
 }
@@ -50,6 +65,7 @@ export default function Exchanges() {
   const [q, setQ] = useState('')
   const [form, setForm] = useState(null)
   const [editId, setEditId] = useState(null)
+  const [detail, setDetail] = useState(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -84,10 +100,12 @@ export default function Exchanges() {
   }
 
   function openEdit(x) {
+    setDetail(null)
     setEditId(x.id)
     setForm({
       name: x.name || '',
       url: x.url || '',
+      logo_url: x.logo_url || '',
       account_email: x.account_email || '',
       username: x.username || '',
       category: x.category || 'অন্যান্য',
@@ -106,6 +124,7 @@ export default function Exchanges() {
     const payload = {
       name: form.name.trim(),
       url: fixUrl(form.url),
+      logo_url: form.logo_url.trim() || null,
       account_email: form.account_email.trim() || null,
       username: form.username.trim() || null,
       category: form.category,
@@ -130,7 +149,10 @@ export default function Exchanges() {
     if (!window.confirm('এই এক্সচেঞ্জটা মুছে ফেলবেন?')) return
     const { error } = await supabase.from('exchanges').delete().eq('id', id)
     if (error) setMsg(error.message)
-    else load()
+    else {
+      setDetail(null)
+      load()
+    }
   }
 
   async function move(i, dir) {
@@ -154,7 +176,7 @@ export default function Exchanges() {
           <h1 className="text-2xl font-bold">
             <span className="text-gradient">এক্সচেঞ্জ হাব</span>
           </h1>
-          <p className="text-sm text-slate-400">আপনার সব এক্সচেঞ্জ এক জায়গায়, এক ক্লিকে সরাসরি ঢুকুন</p>
+          <p className="text-sm text-slate-400">লোগোতে চাপুন, সরাসরি এক্সচেঞ্জে ঢুকে যান</p>
         </div>
         <button
           onClick={openNew}
@@ -169,7 +191,7 @@ export default function Exchanges() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="নাম, ক্যাটাগরি বা ইমেইল দিয়ে খুঁজুন"
+          placeholder="এক্সচেঞ্জের নাম বা ক্যাটাগরি দিয়ে খুঁজুন"
           className="w-full bg-transparent py-3 text-sm outline-none"
         />
       </div>
@@ -189,67 +211,46 @@ export default function Exchanges() {
             : 'এই নামে কিছু পাওয়া যায়নি।'}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((x, i) => (
             <motion.div
               key={x.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.04, 0.4) }}
-              className="glass glass-hover flex flex-col p-5"
+              className="glass glass-hover group relative flex flex-col items-center p-5 text-center"
             >
-              <div className="flex items-center gap-4">
-                <Logo url={x.url} name={x.name} />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-lg font-bold">{x.name}</div>
-                  <div className="truncate text-xs text-slate-500">{host(x.url)}</div>
+              <a
+                href={x.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex w-full flex-col items-center"
+                title={x.name + ' এ যান'}
+              >
+                <Logo x={x} size={72} />
+                <div className="mt-3 w-full truncate text-base font-bold">{x.name}</div>
+                <div className="flex items-center gap-1 text-xs text-slate-500">
+                  {host(x.url)} <ExternalLink size={11} />
                 </div>
-                {x.category && (
-                  <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-cyan-200">
-                    {x.category}
-                  </span>
-                )}
-              </div>
+              </a>
 
-              <div className="mt-4 space-y-1.5 text-sm text-slate-400">
-                {x.account_email && (
-                  <div className="flex items-center gap-2 truncate">
-                    <Mail size={14} /> {x.account_email}
-                  </div>
-                )}
-                {x.username && (
-                  <div className="flex items-center gap-2 truncate">
-                    <User size={14} /> {x.username}
-                  </div>
-                )}
-                {x.notes && <p className="line-clamp-2 text-xs text-slate-500">{x.notes}</p>}
-              </div>
-
-              <div className="mt-5 flex items-center gap-2">
-                <a
-                  href={x.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glow-btn flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white"
+              <div className="mt-4 flex w-full items-center justify-center gap-2">
+                <button
+                  onClick={() => setDetail(x)}
+                  className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-cyan-200 hover:bg-white/5"
                 >
-                  এক্সচেঞ্জে যান <ExternalLink size={15} />
-                </a>
+                  <Info size={13} /> ডিটেলস
+                </button>
                 {!q && (
                   <>
-                    <button onClick={() => move(i, -1)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-cyan-300">
-                      <ArrowUp size={15} />
+                    <button onClick={() => move(i, -1)} className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:text-cyan-300">
+                      <ArrowUp size={13} />
                     </button>
-                    <button onClick={() => move(i, 1)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-cyan-300">
-                      <ArrowDown size={15} />
+                    <button onClick={() => move(i, 1)} className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:text-cyan-300">
+                      <ArrowDown size={13} />
                     </button>
                   </>
                 )}
-                <button onClick={() => openEdit(x)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-cyan-300">
-                  <Pencil size={15} />
-                </button>
-                <button onClick={() => del(x.id)} className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-red-400">
-                  <Trash2 size={15} />
-                </button>
               </div>
             </motion.div>
           ))}
@@ -257,6 +258,86 @@ export default function Exchanges() {
       )}
 
       <AnimatePresence>
+        {detail && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            onClick={() => setDetail(null)}
+          >
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 30, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass scroll-thin max-h-[90vh] w-full max-w-md overflow-y-auto p-6"
+              style={{ background: 'rgba(8,12,22,0.97)' }}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-4">
+                  <Logo x={detail} size={56} />
+                  <div>
+                    <div className="text-xl font-bold">{detail.name}</div>
+                    <div className="text-xs text-slate-500">{host(detail.url)}</div>
+                  </div>
+                </div>
+                <button onClick={() => setDetail(null)}>
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="mt-6 space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <Mail size={16} className="mt-0.5 text-cyan-300" />
+                  <div>
+                    <div className="text-xs text-slate-500">কোন ইমেইল দিয়ে খোলা</div>
+                    <div className="break-all">{detail.account_email || '-'}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <User size={16} className="mt-0.5 text-cyan-300" />
+                  <div>
+                    <div className="text-xs text-slate-500">ইউজারনেম বা আইডি</div>
+                    <div className="break-all">{detail.username || '-'}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Tag size={16} className="mt-0.5 text-cyan-300" />
+                  <div>
+                    <div className="text-xs text-slate-500">ক্যাটাগরি</div>
+                    <div>{detail.category || '-'}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <StickyNote size={16} className="mt-0.5 text-cyan-300" />
+                  <div>
+                    <div className="text-xs text-slate-500">নোট</div>
+                    <div className="whitespace-pre-wrap">{detail.notes || '-'}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                <a
+                  href={detail.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glow-btn flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white"
+                >
+                  এক্সচেঞ্জে যান <ExternalLink size={15} />
+                </a>
+                <button onClick={() => openEdit(detail)} className="rounded-xl border border-white/10 px-4 py-2.5 text-slate-300 hover:text-cyan-300">
+                  <Pencil size={16} />
+                </button>
+                <button onClick={() => del(detail.id)} className="rounded-xl border border-white/10 px-4 py-2.5 text-slate-300 hover:text-red-400">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
         {form && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -272,7 +353,7 @@ export default function Exchanges() {
               exit={{ y: 30, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
               className="glass scroll-thin max-h-[90vh] w-full max-w-lg overflow-y-auto p-6"
-              style={{ background: 'rgba(8,12,22,0.96)' }}
+              style={{ background: 'rgba(8,12,22,0.97)' }}
             >
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-bold">{editId ? 'এক্সচেঞ্জ এডিট' : 'নতুন এক্সচেঞ্জ'}</h2>
@@ -290,6 +371,18 @@ export default function Exchanges() {
                   সাইটের লিঙ্ক
                   <input className={input + ' mt-1'} value={form.url} onChange={set('url')} placeholder="যেমন binance.com" />
                 </label>
+                <label className="block text-xs text-slate-400">
+                  লোগোর ছবির লিঙ্ক (ঐচ্ছিক, না দিলে নিজে থেকে আসবে)
+                  <input className={input + ' mt-1'} value={form.logo_url} onChange={set('logo_url')} placeholder="https://.../logo.png" />
+                </label>
+
+                {(form.url || form.logo_url) && (
+                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                    <Logo x={{ name: form.name, url: fixUrl(form.url), logo_url: form.logo_url.trim() }} size={44} />
+                    <span className="text-xs text-slate-400">লোগোর প্রিভিউ। না এলে ওপরে ছবির লিঙ্ক বসান।</span>
+                  </div>
+                )}
+
                 <label className="block text-xs text-slate-400">
                   কোন ইমেইল দিয়ে খোলা
                   <input type="email" className={input + ' mt-1'} value={form.account_email} onChange={set('account_email')} />
