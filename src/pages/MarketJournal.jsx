@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
-import {
-  ArrowLeft, Plus, Pencil, Trash2, X, CheckCircle2, Maximize2, Minimize2, Search, ExternalLink,
-} from 'lucide-react'
-import TVWidget from '../components/TVWidget'
+import { ArrowLeft, Plus, Pencil, Trash2, X, CheckCircle2 } from 'lucide-react'
 import { useTrades } from '../lib/useTrades'
 import { marketOf, usd, signed } from '../lib/format'
 
@@ -16,14 +13,6 @@ const input =
 
 const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v))
 const nowLocal = () => new Date().toISOString().slice(0, 16)
-
-const DEFAULT_SYMBOL = {
-  crypto: 'BINANCE:BTCUSDT',
-  forex: 'FX:EURUSD',
-  stock: 'NASDAQ:AAPL',
-  commodity: 'OANDA:XAUUSD',
-  binary: 'FX:EURUSD',
-}
 
 function Field({ label, children, wide }) {
   return (
@@ -56,33 +45,6 @@ export default function MarketJournal() {
   const [closePnl, setClosePnl] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const [symbol, setSymbol] = useState(DEFAULT_SYMBOL[market] || 'BINANCE:BTCUSDT')
-  const [symText, setSymText] = useState('')
-  const [full, setFull] = useState(false)
-  const chartBox = useRef(null)
-
-  useEffect(() => {
-    setSymbol(DEFAULT_SYMBOL[market] || 'BINANCE:BTCUSDT')
-    if (m) setTab(m.types[0].key)
-  }, [market])
-
-  useEffect(() => {
-    const onChange = () => setFull(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', onChange)
-    return () => document.removeEventListener('fullscreenchange', onChange)
-  }, [])
-
-  function toggleFull() {
-    if (document.fullscreenElement) document.exitFullscreen()
-    else if (chartBox.current?.requestFullscreen) chartBox.current.requestFullscreen()
-  }
-
-  function goSymbol(e) {
-    e.preventDefault()
-    const v = symText.trim().toUpperCase()
-    if (v) setSymbol(v)
-  }
 
   const isCrypto = market === 'crypto'
   const isBinary = market === 'binary'
@@ -339,8 +301,6 @@ export default function MarketJournal() {
     </div>
   )
 
-  const tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol)
-
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -398,76 +358,6 @@ export default function MarketJournal() {
       </div>
 
       {error && <p className="text-sm text-red-400">{error}</p>}
-
-      <div className="glass space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-300">
-            লাইভ চার্ট · <span style={{ color: m.color }}>{symbol}</span>
-          </h3>
-          <div className="flex gap-2">
-            <button
-              onClick={toggleFull}
-              className="flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-400/20"
-            >
-              <Maximize2 size={16} /> ফুল স্ক্রিন
-            </button>
-            <a
-              href={tvUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
-            >
-              <ExternalLink size={16} /> TradingView
-            </a>
-          </div>
-        </div>
-
-        <form onSubmit={goSymbol} className="flex gap-2">
-          <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
-            <Search size={16} className="text-slate-500" />
-            <input
-              value={symText}
-              onChange={(e) => setSymText(e.target.value)}
-              placeholder="সিম্বল লিখুন, যেমন BINANCE:SOLUSDT"
-              className="w-full bg-transparent py-2.5 text-sm outline-none"
-            />
-          </div>
-          <button className="glow-btn rounded-xl px-5 text-sm font-semibold text-white">দেখুন</button>
-        </form>
-
-        <div
-          ref={chartBox}
-          className="relative overflow-hidden rounded-xl"
-          style={full ? { height: '100vh', background: '#04060c' } : { height: 520 }}
-        >
-          {full && (
-            <button
-              onClick={toggleFull}
-              className="absolute right-4 top-4 z-10 flex items-center gap-2 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs text-slate-200 hover:bg-black"
-            >
-              <Minimize2 size={14} /> বন্ধ করুন
-            </button>
-          )}
-          <TVWidget
-            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
-            config={{
-              autosize: true,
-              symbol,
-              interval: 'D',
-              timezone: 'Asia/Dhaka',
-              theme: 'dark',
-              style: '1',
-              locale: 'en',
-              backgroundColor: 'rgba(4, 6, 12, 1)',
-              allow_symbol_change: true,
-              withdateranges: true,
-              hide_side_toolbar: false,
-              calendar: false,
-              support_host: 'https://www.tradingview.com',
-            }}
-          />
-        </div>
-      </div>
 
       <div className="glass p-5">
         <h3 className="mb-3 text-sm font-semibold text-slate-300">ইকুইটি কার্ভ</h3>
