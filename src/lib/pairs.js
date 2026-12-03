@@ -1,0 +1,8 @@
+export const PAIRS = [
+  'AUD/CAD', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'EUR/GBP',
+  'EUR/JPY', 'GBP/JPY', 'AUD/JPY', 'NZD/USD', 'USD/CHF', 'EUR/CHF', 'EUR/AUD',
+  'EUR/CAD', 'EUR/NZD', 'GBP/AUD', 'GBP/CAD', 'GBP/CHF', 'GBP/NZD', 'AUD/CHF',
+  'AUD/NZD', 'CAD/CHF', 'CAD/JPY', 'CHF/JPY', 'NZD/CAD', 'NZD/CHF', 'NZD/JPY',
+  'USD/SGD', 'USD/MXN', 'USD/TRY', 'USD/INR', 'USD/BDT', 'USD/BRL', 'USD/ZAR',
+  'BTC/USD', 'ETH/USD', 'GOLD', 'SILVER', 'OIL',
+]
