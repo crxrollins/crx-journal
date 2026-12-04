@@ -42,5 +42,5 @@ export function useTrades() {
     return ''
   }
 
-  return { trades, loading, error, addTrade, updateTrade, removeTrade }
+  return { trades, loading, error, load, addTrade, updateTrade, removeTrade }
 }
